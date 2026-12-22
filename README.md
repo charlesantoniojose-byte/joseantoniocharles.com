@@ -14,9 +14,18 @@ Static HTML/CSS/JS, no build step.
   5. About, education, and engineering philosophy
   6. Contact form and direct links
 - `css/style.css`: styles (responsive, print styles included)
-- `js/script.js`: mobile nav, active-section highlight, project filter, contact form
+- `js/script.js`: mobile nav (Escape and tap-outside close it), active-section highlight, project filter with a
+  screen-reader status line, interactive process flow diagram, scroll reveal, and a 3-degree depth tilt on case
+  visuals. Every effect is skipped under prefers-reduced-motion and the page is complete without JavaScript.
+- `js/drum-viewer.js`: 3D flash-drum viewer on the APEX case study (ADR-004). script.js imports it only when a
+  visitor presses "View the flash drum in 3D". Geometry is generated in code; nothing is simulated.
+- `js/lib/three-drum.min.js`: vendored, tree-shaken Three.js r188 bundle (MIT, see `three-LICENSE.txt`). Do not edit
+  by hand: rebuild with `tools/vendor-three/build.sh` (needs Node) and the audit checks its hash and 700 KB budget.
+  `drum-viewer.js` is not cache-busted by the publish stamp, so changes to it can take up to 10 minutes to reach visitors.
+- `bookshelf/index.html`: Process Safety Bookshelf (CSS 3D rotating bookcase, self-contained). Banner images ship
+  as AVIF and WebP with the JPEG as fallback; re-encode all three if the banner changes.
 - `assets/docs/Jose_Antonio_Charles_Resume.pdf`: resume download, exported from the master resume in
-  `OneDrive/Personal Projects/Engineering_Mass_Apply/Resume_Cover Letter_CV/Jose Charles Resume.docx`
+  `OneDrive/Career/Engineer/Year/2026/General/Jose Charles Resume.docx`
 - `assets/img/`: project figures (APEX closed-loop plot comes from `Personal Projects/Process Simulation Software/examples/plots/`)
 - `portfolio/index.html`: redirect from the old portfolio sub-page to `#projects`
 

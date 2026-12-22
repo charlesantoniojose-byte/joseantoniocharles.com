@@ -1,0 +1,2 @@
+three 0.188.0 (MIT), bundled with esbuild 0.25.0 from tools/vendor-three/entry.js
+sha256 65e05ed74e0cb3d32ebf853f9d467fc1543edc4d3c63a02ef92a652174dfd713
