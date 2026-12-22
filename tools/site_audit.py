@@ -38,8 +38,8 @@ GITHUB_HOST = "charlesantoniojose-byte.github.io"
 REPO = "charlesantoniojose-byte/joseantoniocharles.com"
 GITHUB_PAGES_IPS = {"185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"}
 RESUME_PDF = ROOT / "assets/docs/Jose_Antonio_Charles_Resume.pdf"
-MASTER_RESUME = Path.home() / ("Library/CloudStorage/OneDrive-Personal/Personal Projects/"
-                               "Engineering_Mass_Apply/Resume_Cover Letter_CV/Jose Charles Resume.docx")
+MASTER_RESUME = Path.home() / ("Library/CloudStorage/OneDrive-Personal/Career/Engineer/Year/2026/General/"
+                               "Jose Charles Resume.docx")   # owner-confirmed source (Portfolio Governance D-008)
 REQUIRED_FILES = ["index.html", "css/style.css", "js/script.js", "CNAME",
                   "assets/docs/Jose_Antonio_Charles_Resume.pdf"]
 SKIP_DIRS = {".git", ".audit", "tools"}
@@ -230,6 +230,29 @@ def check_files():
     if not (big or sensitive):
         record("PASS", "Files", f"{sum(1 for _ in site_files())} files, none oversized or sensitive")
 
+
+VENDOR_BUNDLE = ROOT / "js/lib/three-drum.min.js"
+VENDOR_RECORD = ROOT / "js/lib/THREE-VERSION.txt"
+VENDOR_MAX_BYTES = 700 * 1024   # ADR-004 budget for the vendored Three.js bundle (about 142 KB gzipped at r188)
+
+
+def check_vendor():
+    """The vendored Three.js bundle must match the hash recorded by tools/vendor-three/build.sh and stay in budget."""
+    if not VENDOR_BUNDLE.is_file():
+        return
+    if not VENDOR_RECORD.is_file():
+        record("FAIL", "Vendored Three.js", "js/lib/THREE-VERSION.txt missing; rebuild with tools/vendor-three/build.sh")
+        return
+    want = re.search(r"sha256 ([0-9a-f]{64})", VENDOR_RECORD.read_text())
+    have = hashlib.sha256(VENDOR_BUNDLE.read_bytes()).hexdigest()
+    size = VENDOR_BUNDLE.stat().st_size
+    if not want or want.group(1) != have:
+        record("FAIL", "Vendored Three.js", "bundle does not match the sha256 in THREE-VERSION.txt (edited by hand?); rebuild it")
+    elif size > VENDOR_MAX_BYTES:
+        record("FAIL", "Vendored Three.js", f"bundle is {size // 1024} KB, over the {VENDOR_MAX_BYTES // 1024} KB budget")
+    else:
+        version = VENDOR_RECORD.read_text().split("\n", 1)[0]
+        record("PASS", "Vendored Three.js", f"{version.split(' (')[0]}, {size // 1024} KB, hash matches")
 
 def check_resume_freshness():
     if not RESUME_PDF.is_file():
@@ -488,6 +511,7 @@ def main():
     check_local_links(pages)
     check_text_rules()
     check_files()
+    check_vendor()
     check_resume_freshness()
     if not args.offline:
         check_external_links(pages)
